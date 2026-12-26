@@ -1,0 +1,31 @@
+{
+  "cli": {
+    "version": ">= 16.0.0"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_NEON_AUTH_URL": "https://ep-fancy-truth-b6bxsvgz.neonauth.c-2.sa-east-1.aws.neon.tech/neondb/auth",
+        "EXPO_PUBLIC_NEON_DATA_API_URL": "https://ep-fancy-truth-b6bxsvgz.apirest.c-2.sa-east-1.aws.neon.tech/neondb/rest/v1",
+        "EXPO_PUBLIC_UPDATE_REPO": "Pedro-Queir0z/Dedotorado-evolua"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_NEON_AUTH_URL": "https://ep-fancy-truth-b6bxsvgz.neonauth.c-2.sa-east-1.aws.neon.tech/neondb/auth",
+        "EXPO_PUBLIC_NEON_DATA_API_URL": "https://ep-fancy-truth-b6bxsvgz.apirest.c-2.sa-east-1.aws.neon.tech/neondb/rest/v1",
+        "EXPO_PUBLIC_UPDATE_REPO": "Pedro-Queir0z/Dedotorado-evolua"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

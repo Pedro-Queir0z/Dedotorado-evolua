@@ -1,0 +1,186 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import {
+  CLOUD_ENABLED,
+  hasUsableCachedSession,
+  loadCachedSession,
+  restoreSession as restoreCloudSession,
+  signIn as cloudSignIn,
+  signOut as cloudSignOut,
+  signUp as cloudSignUp,
+  type CloudUser,
+} from '@/services/neon';
+import { loadAppData, emptyAppData, removeAppData, saveAppData, STORAGE_KEY, userDataKey, userSyncKey } from './storage';
+
+export type AuthStatus = 'loading' | 'authenticated' | 'local';
+
+interface AuthContextValue {
+  status: AuthStatus;
+  user: CloudUser | null;
+  cloudEnabled: boolean;
+  /** Usuário escolheu ficar sem conta neste dispositivo. */
+  localMode: boolean;
+  /** Chave de armazenamento efetiva para os dados do app. */
+  dataKey: string;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string, name?: string) => Promise<void>;
+  continueLocal: () => Promise<void>;
+  enterCloudMode: () => Promise<void>;
+  signOut: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+const LOCAL_MODE_KEY = '@evolua/local-mode/v1';
+
+/** Transfere o histórico local (sem conta) para a conta ao entrar pela primeira vez. */
+async function migrateLegacyLocalData(userId: string): Promise<void> {
+  const key = userDataKey(userId);
+  try {
+    const existing = await loadAppData(key);
+    if (existing) return;
+    const legacyRaw = await AsyncStorage.getItem(STORAGE_KEY);
+    if (!legacyRaw) return;
+    const legacy = await loadAppData(STORAGE_KEY);
+    if (!legacy) return;
+    await saveAppData({ ...legacy, profile: { ...legacy.profile, updatedAt: new Date().toISOString() } }, key);
+    await removeAppData(STORAGE_KEY);
+  } catch {
+    // A migração não pode bloquear o login; a sincronização seguirá com os dados da conta.
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<AuthStatus>(CLOUD_ENABLED ? 'loading' : 'local');
+  const [user, setUser] = useState<CloudUser | null>(null);
+  const [localMode, setLocalMode] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!CLOUD_ENABLED) {
+        if (!cancelled) setStatus('local');
+        return;
+      }
+      try {
+        const flag = await AsyncStorage.getItem(LOCAL_MODE_KEY);
+        if (flag === '1') {
+          if (!cancelled) {
+            setLocalMode(true);
+            setStatus('local');
+          }
+          return;
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          if (!cancelled && (await hasUsableCachedSession())) {
+            const cached = await loadCachedSession();
+            if (cached) {
+              setUser(cached.user);
+              setStatus('authenticated');
+              return;
+            }
+          }
+          if (!cancelled) setStatus('local');
+          return;
+        }
+        const restored = await restoreCloudSession();
+        if (!cancelled) {
+          if (restored) {
+            setUser(restored);
+            setStatus('authenticated');
+          } else {
+            setStatus('local');
+          }
+        }
+      } catch {
+        // Sem conexão na abertura: usa a sessão em cache se o token ainda for válido.
+        if (!cancelled && (await hasUsableCachedSession())) {
+          const cached = await loadCachedSession();
+          if (cached) {
+            setUser(cached.user);
+            setStatus('authenticated');
+            return;
+          }
+        }
+        if (!cancelled) setStatus('local');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    const logged = await cloudSignIn({ email, password });
+    // Conta existente: não migra o histórico local deste aparelho (que pode ser de outro
+    // modo/sessão) nem semeia demo antes de baixar os dados reais da nuvem.
+    const key = userDataKey(logged.id);
+    if ((await loadAppData(key)) === null) {
+      await saveAppData(emptyAppData(), key);
+    }
+    await AsyncStorage.removeItem(LOCAL_MODE_KEY);
+    setLocalMode(false);
+    setUser(logged);
+    setStatus('authenticated');
+  }, []);
+
+  const signUp = useCallback(async (email: string, password: string, name?: string) => {
+    const created = await cloudSignUp({ email, password, name });
+    await migrateLegacyLocalData(created.id);
+    await AsyncStorage.removeItem(LOCAL_MODE_KEY);
+    setLocalMode(false);
+    setUser(created);
+    setStatus('authenticated');
+  }, []);
+
+  const continueLocal = useCallback(async () => {
+    await AsyncStorage.setItem(LOCAL_MODE_KEY, '1');
+    setLocalMode(true);
+    setUser(null);
+    setStatus('local');
+  }, []);
+
+  const enterCloudMode = useCallback(async () => {
+    await AsyncStorage.removeItem(LOCAL_MODE_KEY);
+    setLocalMode(false);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    const current = user;
+    await cloudSignOut();
+    if (current) {
+      await removeAppData(userDataKey(current.id));
+      await removeAppData(userSyncKey(current.id));
+    }
+    await AsyncStorage.setItem(LOCAL_MODE_KEY, '1');
+    setLocalMode(true);
+    setUser(null);
+    setStatus('local');
+  }, [user]);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      status,
+      user,
+      cloudEnabled: CLOUD_ENABLED,
+      localMode,
+      dataKey: status === 'authenticated' && user ? userDataKey(user.id) : STORAGE_KEY,
+      signIn,
+      signUp,
+      continueLocal,
+      enterCloudMode,
+      signOut,
+    }),
+    [status, user, localMode, signIn, signUp, continueLocal, enterCloudMode, signOut],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth precisa estar dentro de <AuthProvider>.');
+  return context;
+}
