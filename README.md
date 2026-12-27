@@ -176,8 +176,12 @@ Como o Expo Router usa caminhos absolutos (`/_expo/...`), o GitHub Pages precisa
 2. No repositório `Pedro-Queir0z.github.io`, vá em **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. O workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publica `dist/` automaticamente a cada push em `main` (também pode ser disparado manualmente em **Actions → Publicar Evolua (PWA) → Run workflow**).
 4. No iPhone, abra **https://pedro-queir0z.github.io/** no Safari → **Compartilhar → Adicionar à Tela de Início**.
+5. **Importante (login pelo site):** no Neon Console, vá em **Auth → Configuration → Domains** e adicione `https://pedro-queir0z.github.io` (com `https://`, sem barra final) como domínio confiável. Sem isso, o Neon Auth recusa cadastro/entrada daquele domínio com `INVALID_ORIGIN` e o navegador mostra “Load failed”. Domínios `localhost` já são liberados automaticamente.
 
 > A PWA abre offline depois da primeira visita e sincroniza quando houver internet; não tem recursos nativos como vibração ou instalação de APK (as atualizações da própria PWA são publicadas pelo GitHub Pages).
+
+#### Publicar tudo com um comando
+`npm run publish:all` exporta a web+PWA, sincroniza o código nos repositórios `Pedro-Queir0z.github.io` e `Dedotorado-evolua`, gera o APK no EAS e baixa em `release/Evolua-android.apk` e na Área de Trabalho. Com `GITHUB_TOKEN` definido (permissão `Contents: write`), também publica o Release do APK automaticamente. O workflow [`.github/workflows/mirror.yml`](.github/workflows/mirror.yml) mantém os dois repositórios espelhados no GitHub quando o secret `SYNC_TOKEN` está configurado.
 
 Em pastas sem Git, use `EAS_NO_VCS=1` (PowerShell: `$env:EAS_NO_VCS='1'`) antes do comando `eas build`. Para testar rapidamente na mesma rede do PC, também funciona com o **Expo Go** via `npm start`, mas nesse modo o app depende do servidor do Expo estar ligado.
 

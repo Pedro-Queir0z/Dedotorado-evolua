@@ -180,13 +180,25 @@ async function authRequest(
   if (options.body) headers['Content-Type'] = 'application/json';
   if (cookieHeader) headers.Cookie = cookieHeader;
 
-  const response = await fetch(`${AUTH_URL}${path}`, {
-    method: options.method ?? 'GET',
-    headers,
-    credentials: 'include',
-    body: options.body ? JSON.stringify(options.body) : undefined,
-    signal: AbortSignal.timeout(12000),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${AUTH_URL}${path}`, {
+      method: options.method ?? 'GET',
+      headers,
+      credentials: 'include',
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      signal: AbortSignal.timeout(12000),
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === 'TimeoutError') {
+      throw new CloudError('O servidor de contas demorou a responder. Tente novamente.', 0, 'TIMEOUT');
+    }
+    throw new CloudError(
+      'Não foi possível conectar ao servidor de contas. Verifique a internet e se este domínio está autorizado no Neon.',
+      0,
+      'NETWORK',
+    );
+  }
 
   // React Native expõe set-cookie; o navegador gerencia o cookie automaticamente.
   const setCookie = response.headers.get('set-cookie');

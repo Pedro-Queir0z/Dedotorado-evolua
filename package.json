@@ -12,6 +12,7 @@
     "desktop": "electron desktop/main.cjs",
     "desktop:package": "npm run export:web && node scripts/package-desktop.mjs",
     "release:apk": "node scripts/publish-release.mjs",
+    "publish:all": "node scripts/publish-all.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts"
   },
@@ -25,6 +26,7 @@
     "expo-file-system": "~58.0.18",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
+    "expo-intent-launcher": "~58.0.3",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.18",
     "expo-router": "~58.1.2",

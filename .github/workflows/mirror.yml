@@ -1,0 +1,25 @@
+name: Espelhar código no repositório do APK
+
+# Configura um secret SYNC_TOKEN (Personal Access Token com Contents: write em
+# Pedro-Queir0z/Dedotorado-evolua) para manter os dois repositórios idênticos
+# automaticamente a cada push em main. Sem o secret, o passo é ignorado.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.SYNC_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push para Dedotorado-evolua
+        run: |
+          git remote add apk "https://x-access-token:${SYNC_TOKEN}@github.com/Pedro-Queir0z/Dedotorado-evolua.git"
+          git push apk HEAD:main --force
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}

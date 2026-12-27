@@ -1,5 +1,7 @@
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
+import { getContentUriAsync } from 'expo-file-system/legacy';
+import * as IntentLauncher from 'expo-intent-launcher';
 import { Platform } from 'react-native';
 
 import appJson from '../../app.json';
@@ -59,13 +61,37 @@ export async function downloadAndInstallUpdate(
     },
   });
 
-  if (!(await Sharing.isAvailableAsync())) {
-    throw new Error('Não foi possível abrir o instalador neste dispositivo.');
-  }
+  // Converte file:// em content:// via FileProvider do expo-file-system (exigido pelo Android moderno).
+  const contentUri = await getContentUriAsync(file.uri);
+  const flags = 1 | 0x10000000; // FLAG_GRANT_READ_URI_PERMISSION | FLAG_ACTIVITY_NEW_TASK
+  const mimeType = 'application/vnd.android.package-archive';
 
-  // O expo-sharing gera a content:// URI exigida pelo Android moderno e abre o instalador.
-  await Sharing.shareAsync(file.uri, {
-    mimeType: 'application/vnd.android.package-archive',
-    dialogTitle: `Instalar Evolua ${info.version}`,
-  });
+  // Abre diretamente o instalador do sistema, sem passar pela folha de compartilhamento.
+  try {
+    await IntentLauncher.startActivityAsync('android.intent.action.VIEW', {
+      data: contentUri,
+      type: mimeType,
+      flags,
+    });
+    return;
+  } catch {
+    // Alguns fabricantes exigem ACTION_INSTALL_PACKAGE.
+    try {
+      await IntentLauncher.startActivityAsync('android.intent.action.INSTALL_PACKAGE', {
+        data: contentUri,
+        type: mimeType,
+        flags,
+      });
+      return;
+    } catch {
+      // Último recurso: compartilhamento (o usuário escolhe "Instalar").
+      if (!(await Sharing.isAvailableAsync())) {
+        throw new Error('Não foi possível abrir o instalador neste dispositivo.');
+      }
+      await Sharing.shareAsync(file.uri, {
+        mimeType,
+        dialogTitle: `Instalar Evolua ${info.version}`,
+      });
+    }
+  }
 }
