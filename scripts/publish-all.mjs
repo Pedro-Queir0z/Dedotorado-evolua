@@ -42,15 +42,21 @@ function findGit() {
   throw new Error('Git não encontrado. Instale o Git ou o GitHub Desktop.');
 }
 
+function resolveCommand(cmd) {
+  if (process.platform === 'win32' && cmd.toLowerCase().endsWith('.cmd')) {
+    const name = path.basename(cmd, '.cmd').toLowerCase();
+    return {
+      executable: process.execPath,
+      prefix: [path.join(path.dirname(cmd), 'node_modules', 'npm', 'bin', `${name}-cli.js`)],
+    };
+  }
+  return { executable: cmd, prefix: [] };
+}
+
 function run(cmd, args, opts = {}) {
+  const { executable, prefix } = resolveCommand(cmd);
   console.log(`\n> ${cmd} ${args.join(' ')}`);
-  const isCmd = cmd.toLowerCase().endsWith('.cmd');
-  const result = spawnSync(isCmd ? `"${cmd}"` : cmd, args, {
-    stdio: 'inherit',
-    cwd: ROOT,
-    shell: isCmd,
-    ...opts,
-  });
+  const result = spawnSync(executable, [...prefix, ...args], { stdio: 'inherit', cwd: ROOT, ...opts });
   if (result.status !== 0) throw new Error(`Comando falhou (${result.status}): ${cmd} ${args.join(' ')}`);
   return result.stdout?.toString().trim() || '';
 }
@@ -96,13 +102,8 @@ async function getExpoSession() {
 }
 
 function runCapture(cmd, args, opts = {}) {
-  const isCmd = cmd.toLowerCase().endsWith('.cmd');
-  return spawnSync(isCmd ? `"${cmd}"` : cmd, args, {
-    cwd: ROOT,
-    shell: isCmd,
-    encoding: 'utf8',
-    ...opts,
-  });
+  const { executable, prefix } = resolveCommand(cmd);
+  return spawnSync(executable, [...prefix, ...args], { cwd: ROOT, encoding: 'utf8', ...opts });
 }
 
 async function buildAndDownloadApk() {
