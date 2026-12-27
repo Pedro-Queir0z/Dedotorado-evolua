@@ -95,20 +95,35 @@ async function getExpoSession() {
   return JSON.parse(fs.readFileSync(statePath, 'utf8')).auth?.sessionSecret;
 }
 
+function runCapture(cmd, args, opts = {}) {
+  const isCmd = cmd.toLowerCase().endsWith('.cmd');
+  return spawnSync(isCmd ? `"${cmd}"` : cmd, args, {
+    cwd: ROOT,
+    shell: isCmd,
+    encoding: 'utf8',
+    ...opts,
+  });
+}
+
 async function buildAndDownloadApk() {
   console.log('\n▶ Gerando APK no EAS...');
-  const env = { ...process.env, EAS_NO_VCS: '1' };
-  const result = spawnSync(npxCmd, ['eas-cli', 'build', '-p', 'android', '--profile', 'preview', '--non-interactive', '--json'], {
-    cwd: ROOT,
-    env,
-    encoding: 'utf8',
+  const result = runCapture(npxCmd, ['eas-cli', 'build', '-p', 'android', '--profile', 'preview', '--non-interactive', '--json'], {
+    env: { ...process.env, EAS_NO_VCS: '1' },
   });
   const output = (result.stdout || '') + (result.stderr || '');
   if (result.status !== 0) throw new Error(`EAS build falhou:\n${output.slice(-800)}`);
-  const jsonMatch = output.match(/\{[\s\S]*"builds"[\s\S]*\}/) || output.match(/\{[\s\S]*"id"[\s\S]*\}/);
-  const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : null;
-  const buildId = parsed?.builds?.[0]?.id || parsed?.id;
-  if (!buildId) throw new Error('Não foi possível identificar o id do build no retorno do EAS.');
+  let buildId = null;
+  for (const line of (result.stdout || '').split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('{')) continue;
+    try {
+      const item = JSON.parse(trimmed);
+      buildId = item.builds?.[0]?.id || item.buildId || item.id || buildId;
+    } catch {
+      // linha não é JSON
+    }
+  }
+  if (!buildId) throw new Error(`Não foi possível identificar o id do build no retorno do EAS:\n${output.slice(-800)}`);
 
   const session = await getExpoSession();
   const q = 'query($id: ID!) { builds { byId(buildId: $id) { id status appVersion artifacts { applicationArchiveUrl } } } }';
