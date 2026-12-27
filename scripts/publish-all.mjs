@@ -106,24 +106,30 @@ function runCapture(cmd, args, opts = {}) {
 }
 
 async function buildAndDownloadApk() {
-  console.log('\n▶ Gerando APK no EAS...');
-  const result = runCapture(npxCmd, ['eas-cli', 'build', '-p', 'android', '--profile', 'preview', '--non-interactive', '--json'], {
-    env: { ...process.env, EAS_NO_VCS: '1' },
-  });
-  const output = (result.stdout || '') + (result.stderr || '');
-  if (result.status !== 0) throw new Error(`EAS build falhou:\n${output.slice(-800)}`);
-  let buildId = null;
-  for (const line of (result.stdout || '').split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed.startsWith('{')) continue;
-    try {
-      const item = JSON.parse(trimmed);
-      buildId = item.builds?.[0]?.id || item.buildId || item.id || buildId;
-    } catch {
-      // linha não é JSON
+  let buildId = process.env.EAS_BUILD_ID || null;
+  if (!buildId) {
+    console.log('\n▶ Gerando APK no EAS...');
+    const result = runCapture(npxCmd, ['eas-cli', 'build', '-p', 'android', '--profile', 'preview', '--non-interactive', '--json'], {
+      env: { ...process.env, EAS_NO_VCS: '1' },
+    });
+    const output = (result.stdout || '') + (result.stderr || '');
+    if (result.status !== 0) throw new Error(`EAS build falhou:\n${output.slice(-800)}`);
+    for (const line of (result.stdout || '').split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith('{')) continue;
+      try {
+        const item = JSON.parse(trimmed);
+        buildId = item.builds?.[0]?.id || item.buildId || item.id || buildId;
+      } catch {
+        // linha não é JSON
+      }
     }
+    if (!buildId) {
+      const urlMatch = output.match(/builds\/([0-9a-f-]{36})/i);
+      buildId = urlMatch?.[1] ?? null;
+    }
+    if (!buildId) throw new Error(`Não foi possível identificar o id do build no retorno do EAS:\n${output.slice(-800)}`);
   }
-  if (!buildId) throw new Error(`Não foi possível identificar o id do build no retorno do EAS:\n${output.slice(-800)}`);
 
   const session = await getExpoSession();
   const q = 'query($id: ID!) { builds { byId(buildId: $id) { id status appVersion artifacts { applicationArchiveUrl } } } }';
