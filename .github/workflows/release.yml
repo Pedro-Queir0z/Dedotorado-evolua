@@ -1,0 +1,78 @@
+name: Gerar APK e publicar Release
+
+# Roda automaticamente quando o código chega a Pedro-Queir0z/Dedotorado-evolua
+# (via push direto ou espelhamento do repositório web) e também pode ser
+# disparado manualmente em Actions → Run workflow.
+# Requer o secret EXPO_TOKEN (token de acesso da conta Expo).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'Pedro-Queir0z/Dedotorado-evolua'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Ler versão do app
+        id: version
+        run: echo "version=$(node -p "require('./app.json').expo.version")" >> "$GITHUB_OUTPUT"
+
+      - name: Verificar se a Release já existe
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "v${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Gerar APK no EAS
+        if: steps.check.outputs.exists == 'false'
+        id: build
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_NO_VCS: '1'
+        run: |
+          npx eas-cli build -p android --profile preview --non-interactive 2>&1 | tee eas-build.log
+          ID=$(grep -oE 'builds/[0-9a-f-]{36}' eas-build.log | head -1 | cut -d/ -f2)
+          if [ -z "$ID" ]; then
+            echo "Não foi possível localizar o ID do build no log do EAS."
+            tail -40 eas-build.log
+            exit 1
+          fi
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+
+      - name: Baixar APK do EAS
+        if: steps.check.outputs.exists == 'false'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: node scripts/ci-download-apk.mjs "${{ steps.build.outputs.id }}" release/Evolua-android.apk
+
+      - name: Publicar Release no GitHub
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${{ steps.version.outputs.version }}" release/Evolua-android.apk \
+            --title "Evolua v${{ steps.version.outputs.version }}" \
+            --notes "Atualização automática do Evolua v${{ steps.version.outputs.version }} (Android)."

@@ -181,7 +181,13 @@ Como o Expo Router usa caminhos absolutos (`/_expo/...`), o GitHub Pages precisa
 > A PWA abre offline depois da primeira visita e sincroniza quando houver internet; não tem recursos nativos como vibração ou instalação de APK (as atualizações da própria PWA são publicadas pelo GitHub Pages).
 
 #### Publicar tudo com um comando
-`npm run publish:all` exporta a web+PWA, sincroniza o código nos repositórios `Pedro-Queir0z.github.io` e `Dedotorado-evolua`, gera o APK no EAS e baixa em `release/Evolua-android.apk` e na Área de Trabalho. Com `GITHUB_TOKEN` definido (permissão `Contents: write`), também publica o Release do APK automaticamente. O workflow [`.github/workflows/mirror.yml`](.github/workflows/mirror.yml) mantém os dois repositórios espelhados no GitHub quando o secret `SYNC_TOKEN` está configurado.
+`npm run publish:all` exporta a web+PWA, sincroniza o código nos repositórios `Pedro-Queir0z.github.io` e `Dedotorado-evolua`, gera o APK no EAS e baixa em `release/Evolua-android.apk` e na Área de Trabalho. Com `GITHUB_TOKEN` definido (permissão `Contents: write`), também publica o Release do APK automaticamente.
+
+#### Automação completa no GitHub Actions (sem comandos locais)
+Com os secrets `SYNC_TOKEN` e `EXPO_TOKEN` configurados, basta aumentar `expo.version` no `app.json` e enviar o código:
+1. [`pages.yml`](.github/workflows/pages.yml) publica a PWA em `https://pedro-queir0z.github.io/`.
+2. [`mirror.yml`](.github/workflows/mirror.yml) espelha `main` para `Dedotorado-evolua` (secret `SYNC_TOKEN`, token fine-grained só com `Contents: Read and write` naquele repositório).
+3. [`release.yml`](.github/workflows/release.yml) (em `Dedotorado-evolua`) gera o APK no EAS (secret `EXPO_TOKEN`), baixa via [`ci-download-apk.mjs`](scripts/ci-download-apk.mjs) e cria a Release `v<versão>` com `Evolua.apk` usando o `GITHUB_TOKEN` nativo. Se a Release da versão já existir, o build é pulado.
 
 Em pastas sem Git, use `EAS_NO_VCS=1` (PowerShell: `$env:EAS_NO_VCS='1'`) antes do comando `eas build`. Para testar rapidamente na mesma rede do PC, também funciona com o **Expo Go** via `npm start`, mas nesse modo o app depende do servidor do Expo estar ligado.
 
@@ -279,6 +285,8 @@ public/
   icons/                    Ícones PWA 192 e 512
 .github/
   workflows/pages.yml       Publica a PWA no GitHub Pages a cada push
+  workflows/mirror.yml      Espelha o código no repo do APK
+  workflows/release.yml     Gera APK no EAS e publica Release
 tests/                      Testes com node:test (datas, formato, métricas, dados, sync)
 assets/
   brand/                    Fontes SVG da marca (ícone, splash, favicon)
