@@ -3,7 +3,7 @@
 Este arquivo serve para retomar o desenvolvimento em outro computador / nova conversa.
 Leia este arquivo primeiro e depois `README.md` na raiz do projeto.
 
-**Data do último resumo:** 31/12/2026 · **Versão atual:** `1.0.3` (app.json)
+**Data do último resumo:** 31/12/2026 · **Versão atual:** `1.0.4` (app.json)
 
 ---
 
@@ -105,7 +105,7 @@ Em comandos `eas build` fora do Actions, usar `$env:EAS_NO_VCS='1'` se a pasta n
 - **GitHub Pages em subpath não funciona** com Expo Router (paths absolutos): usar repo *user site* `Pedro-Queir0z.github.io` na raiz.
 - **Service worker:** precache precisa incluir **todos** os bundles sob `dist/_expo` (inclusive routes lazy); gerado automaticamente por `scripts/patch-web.mjs`.
 - **Versão instalada:** ler de `app.json` importado diretamente (`src/services/updater.ts`), pois `Constants.expoConfig?.version` retorna `null` na exportação web estática.
-- **Sincronização de perfil entre contas:** após a migração 002 (`evolua_profiles` legível por todos para o Rank), `pullRemote` filtra `user_id=eq.<eu>` e `parseRemotePull` valida o dono; conta nova já nasce com o próprio nome do cadastro (não herda o nome de outra conta).
+- **Sincronização de perfil entre contas:** após a migração 002 (`evolua_profiles` legível por todos para o Rank), `pullRemote` filtra `user_id=eq.<eu>` e `parseRemotePull` valida o dono; conta nova já nasce com o próprio nome do cadastro. Contas antigas contaminadas são reparadas no login/restauração pelo nome do Neon Auth (`healProfileName`), respeitando nomes editados manualmente em Configurações (`profileNameCustomizedKey`).
 - **NV web:** evitar `useNativeDriver: true` no web (guard em `Sheet.tsx`/`Toast.tsx`); labels renderizam em UPPERCASE no DOM; datas são chaves locais `YYYY-MM-DD` (nunca `new Date('YYYY-MM-DD')`); sem `Pressable` aninhados.
 
 ## 9. Pendências / decisões

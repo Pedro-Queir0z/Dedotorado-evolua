@@ -13,7 +13,7 @@ import {
   signUp as cloudSignUp,
   type CloudUser,
 } from '@/services/neon';
-import { loadAppData, emptyAppData, removeAppData, saveAppData, STORAGE_KEY, userDataKey, userSyncKey } from './storage';
+import { loadAppData, emptyAppData, profileNameCustomizedKey, removeAppData, saveAppData, STORAGE_KEY, userDataKey, userSyncKey } from './storage';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'local';
 
@@ -30,6 +30,8 @@ interface AuthContextValue {
   continueLocal: () => Promise<void>;
   enterCloudMode: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** Registra que o usuário editou o nome de exibição manualmente. */
+  markProfileNameCustomized: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -50,6 +52,32 @@ async function migrateLegacyLocalData(userId: string): Promise<void> {
     await removeAppData(STORAGE_KEY);
   } catch {
     // A migração não pode bloquear o login; a sincronização seguirá com os dados da conta.
+  }
+}
+
+/**
+ * Repara contas cujo perfil foi contaminado por versões antigas do sincronizador
+ * (que copiavam o nome da última conta criada). O nome vindo do Neon Auth é
+ * sempre o que a pessoa digitou no cadastro, independente de evolua_profiles.
+ * Só altera se o usuário nunca editou o nome manualmente em Configurações.
+ */
+async function healProfileName(user: CloudUser): Promise<void> {
+  try {
+    const customized = await AsyncStorage.getItem(profileNameCustomizedKey(user.id));
+    if (customized === '1') return;
+    const key = userDataKey(user.id);
+    const existing = await loadAppData(key);
+    if (!existing) return;
+    if (existing.profile.name === user.name) return;
+    await saveAppData(
+      {
+        ...existing,
+        profile: { ...existing.profile, name: user.name, updatedAt: new Date().toISOString() },
+      },
+      key,
+    );
+  } catch {
+    // reparo é best-effort; não bloqueia o login
   }
 }
 
@@ -89,6 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const restored = await restoreCloudSession();
         if (!cancelled) {
           if (restored) {
+            await healProfileName(restored);
             setUser(restored);
             setStatus('authenticated');
           } else {
@@ -119,8 +148,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // modo/sessão) nem semeia demo antes de baixar os dados reais da nuvem.
     const key = userDataKey(logged.id);
     if ((await loadAppData(key)) === null) {
-      await saveAppData(emptyAppData(), key);
+      const fresh = emptyAppData();
+      fresh.profile.name = logged.name;
+      await saveAppData(fresh, key);
     }
+    await healProfileName(logged);
     await AsyncStorage.removeItem(LOCAL_MODE_KEY);
     setLocalMode(false);
     setUser(logged);
@@ -170,6 +202,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('local');
   }, [user]);
 
+  const markProfileNameCustomized = useCallback(async () => {
+    if (user) await AsyncStorage.setItem(profileNameCustomizedKey(user.id), '1');
+  }, [user]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       status,
@@ -182,8 +218,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       continueLocal,
       enterCloudMode,
       signOut,
+      markProfileNameCustomized,
     }),
-    [status, user, localMode, signIn, signUp, continueLocal, enterCloudMode, signOut],
+    [status, user, localMode, signIn, signUp, continueLocal, enterCloudMode, signOut, markProfileNameCustomized],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

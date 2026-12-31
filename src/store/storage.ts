@@ -25,6 +25,11 @@ export function userSyncKey(userId: string): string {
   return `@evolua/sync/u/${userId}/v1`;
 }
 
+/** Marca que o usuário escolheu manualmente um nome de exibição próprio. */
+export function profileNameCustomizedKey(userId: string): string {
+  return `@evolua/profile-custom/u/${userId}/v1`;
+}
+
 /** Estado base vazio, usado antes de baixar os dados de uma conta nova. */
 export function emptyAppData(): AppData {
   return {

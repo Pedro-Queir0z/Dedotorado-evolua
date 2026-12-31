@@ -26,7 +26,7 @@ type DialogKind = 'clear' | 'restore' | 'signout' | null;
 
 export default function SettingsScreen() {
   const { data, updateProfile, clearHistory, restoreDemo } = useGym();
-  const { user, cloudEnabled, localMode, enterCloudMode, signOut } = useAuth();
+  const { user, cloudEnabled, localMode, enterCloudMode, signOut, markProfileNameCustomized } = useAuth();
   const { enabled: syncEnabled, phase, pendingCount, lastSyncedAt, lastError, syncNow } = useSync();
   const update = useAppUpdate();
   const social = useSocial();
@@ -58,13 +58,14 @@ export default function SettingsScreen() {
   const cardioCount = data.cardioSessions.length;
   const totalSessions = strengthCount + cardioCount;
 
-  const handleSaveName = () => {
+  const handleSaveName = async () => {
     if (trimmedName.length < 2) {
       setNameError('Digite pelo menos 2 letras para o seu nome.');
       return;
     }
     setNameError(undefined);
     updateProfile({ name: trimmedName });
+    await markProfileNameCustomized();
     setNameInput(trimmedName);
     showToast('Nome atualizado.');
   };
