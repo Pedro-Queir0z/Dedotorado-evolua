@@ -125,8 +125,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       const localSnapshot = dataRef.current;
 
       // 1. Baixa alterações do servidor e mescla com o estado local (LWW).
-      const pulled = await pullRemote(state.cursor);
-      const parsed = parseRemotePull(pulled);
+      const pulled = await pullRemote(state.cursor, userId);
+      const parsed = parseRemotePull(pulled, userId);
       const merged = mergeRemoteIntoAppData(localSnapshot, parsed, state.tombstones, nowIso);
 
       // 2. Envia o estado mesclado + tombstones de exclusões locais.

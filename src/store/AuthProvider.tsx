@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { createDemoData } from '@/data/seed';
 import {
   CLOUD_ENABLED,
   hasUsableCachedSession,
@@ -129,6 +130,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = useCallback(async (email: string, password: string, name?: string) => {
     const created = await cloudSignUp({ email, password, name });
     await migrateLegacyLocalData(created.id);
+    // Conta nova: garante perfil próprio desde o primeiro render (não herda nome de
+    // outra conta que possa ter sido lida por conta de políticas de leitura do Rank).
+    const key = userDataKey(created.id);
+    if ((await loadAppData(key)) === null) {
+      const fresh = createDemoData();
+      fresh.profile.name = created.name;
+      fresh.profile.updatedAt = new Date().toISOString();
+      await saveAppData(fresh, key);
+    }
     await AsyncStorage.removeItem(LOCAL_MODE_KEY);
     setLocalMode(false);
     setUser(created);

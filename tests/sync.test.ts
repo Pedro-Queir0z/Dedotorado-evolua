@@ -327,6 +327,35 @@ test('tombstone local não é ressuscitado por registro antigo do servidor', () 
   assert.equal(resurrected.tombstones.strengthSessions.strength_1, undefined);
 });
 
+test('parseRemotePull ignora perfis de outros usuários quando ownerId é informado', () => {
+  const pull: RemotePull = {
+    ...emptyPull(),
+    profiles: [
+      {
+        user_id: 'outro-usuario',
+        name: 'Nome de Outra Pessoa',
+        weekly_goal: 6,
+        is_demo: false,
+        created_at: '2026-12-20T10:00:00.000Z',
+        updated_at: '2026-12-26T10:00:00.000Z',
+        server_updated_at: '2026-12-26T10:00:01.000Z',
+      },
+      {
+        user_id: USER,
+        name: 'Meu Nome',
+        weekly_goal: 5,
+        is_demo: false,
+        created_at: '2026-12-20T10:00:00.000Z',
+        updated_at: '2026-12-20T10:00:00.000Z',
+        server_updated_at: '2026-12-20T10:00:01.000Z',
+      },
+    ],
+  };
+
+  assert.equal(parseRemotePull(pull, USER).profile?.name, 'Meu Nome');
+  assert.equal(parseRemotePull(pull, 'terceiro').profile, null);
+});
+
 test('buildUpsertPayloads envia dados ativos e exclusões com user_id', () => {
   const data = baseData();
   const tombstones = computeTombstones(

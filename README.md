@@ -214,6 +214,7 @@ Sem `.env`, o app roda 100% local (sem tela de login). Com `.env`, a primeira te
 - Isolamento por usuário: regras de RLS no Postgres garantem que cada conta só acessa os próprios registros; a sessão fica no navegador/cookie ou no AsyncStorage do celular.
 - Conflitos: cada registro tem `updatedAt`; vence a edição mais recente (last-write-wins). Exclusões usam tombstones (`deleted_at`) para propagar entre dispositivos.
 - Ao entrar pela primeira vez em um aparelho que já tinha histórico local sem conta, esse histórico é migrado para a conta. Ao sair, os dados da conta são apagados daquele aparelho (permanecem na nuvem).
+- A sincronização de `evolua_profiles` filtra sempre `user_id = usuário autenticado` (mesmo com a leitura pública habilitada para o Rank), e uma conta nova nasce com o próprio nome do cadastro — nunca herda o nome de outra conta.
 - Em **Configurações** há o status, a última sincronização e a opção de **Exportar backup JSON**.
 
 ### Scripts disponíveis
@@ -338,7 +339,7 @@ Em **Configurações → Dados e histórico**:
 
 ```bash
 npm run typecheck   # TypeScript estrito
-npm test            # 71 testes de domínio/dados (node:test + tsx)
+npm test            # 72 testes de domínio/dados (node:test + tsx)
 ```
 
 Os testes cobrem manipulação de datas locais e rótulos relativos ("Hoje", "Ontem", "Amanhã"), formatação/parsing pt-BR, cálculos de volume, 1RM, recordes, séries semanais, comparação de períodos, resumo de histórico, geração do seed e normalização dos dados persistidos.

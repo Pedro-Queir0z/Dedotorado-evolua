@@ -171,16 +171,19 @@ export function computeTombstones(
 }
 
 /** Converte linhas do Data API (snake_case) para entidades do app (camelCase). */
-export function parseRemotePull(pull: RemotePull): ParsedRemote {
+export function parseRemotePull(pull: RemotePull, ownerId?: string | null): ParsedRemote {
+  const ownProfiles = ownerId
+    ? pull.profiles.filter((row) => row.user_id === ownerId)
+    : pull.profiles;
   const maxServerUpdatedAt = maxStamp([
-    ...pull.profiles.map((row) => row.server_updated_at),
+    ...ownProfiles.map((row) => row.server_updated_at),
     ...pull.exercises.map((row) => row.server_updated_at),
     ...pull.strengthSessions.map((row) => row.server_updated_at),
     ...pull.cardioSessions.map((row) => row.server_updated_at),
   ]);
 
   const profile =
-    pull.profiles
+    ownProfiles
       .filter((row) => !row.deleted_at)
       .sort((a, b) => stampMs(b.updated_at) - stampMs(a.updated_at))[0] ?? null;
 

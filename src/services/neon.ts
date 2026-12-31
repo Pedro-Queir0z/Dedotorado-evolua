@@ -395,13 +395,16 @@ function cursorMinusOverlap(cursor: string | null): string | null {
   return new Date(ms - PULL_OVERLAP_MS).toISOString();
 }
 
-export async function pullRemote(cursor: string | null): Promise<RemotePull> {
+export async function pullRemote(cursor: string | null, userId: string): Promise<RemotePull> {
   const since = cursorMinusOverlap(cursor);
   const filter = since ? `&server_updated_at=gte.${encodeURIComponent(since)}` : '';
   const query = `?select=*${filter}&order=server_updated_at.asc&limit=${PAGE_SIZE}`;
+  // A migração 002 permite leitura pública de evolua_profiles para o Rank; por isso
+  // o perfil sincronizado precisa ser filtrado ao dono da conta.
+  const ownProfile = `&user_id=eq.${encodeURIComponent(userId)}`;
 
   const [profiles, exercises, strengthSessions, cardioSessions] = await Promise.all([
-    dataApiRequest<RemoteProfileRow[]>(`/evolua_profiles${query}`),
+    dataApiRequest<RemoteProfileRow[]>(`/evolua_profiles${query}${ownProfile}`),
     paginate<RemoteExerciseRow>(`/evolua_exercises${query}`),
     paginate<RemoteStrengthSessionRow>(`/evolua_strength_sessions${query}`),
     paginate<RemoteCardioSessionRow>(`/evolua_cardio_sessions${query}`),

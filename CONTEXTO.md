@@ -3,7 +3,7 @@
 Este arquivo serve para retomar o desenvolvimento em outro computador / nova conversa.
 Leia este arquivo primeiro e depois `README.md` na raiz do projeto.
 
-**Data do último resumo:** 27/12/2026 · **Versão atual:** `1.0.2` (app.json)
+**Data do último resumo:** 31/12/2026 · **Versão atual:** `1.0.3` (app.json)
 
 ---
 
@@ -22,7 +22,7 @@ Tudo funciona **offline-first**: salva local no AsyncStorage e sincroniza com o 
 - **Evolução:** visão musculação × cardio, gráficos semanais, PRs e progresso.
 - **Rank (5ª aba):** **foguinho** de dias consecutivos (Duolingo), pontos por **dia / semana / mês / ano** (`dias ativos × 20 + volume ÷ 100 + minutos de cardio`), `@usuario` único, busca por `@usuario`, seguir/deixar de seguir, filtro **Todos / Seguidos** e comparação lado a lado. Só `@usuario`, pontos agregados e sequência são públicos — séries/treinos permanecem privados via RLS.
 - **Conta e sincronização:** login/cadastro por e-mail e senha (Neon Auth), migração do histórico local ao criar conta, status, "Sincronizar agora", "Exportar backup JSON", "Sair da conta", editar `@usuario`.
-- **Atualizações:** consulta `GitHub Releases` do repo do APK; mostra aviso na Início e em Configurações; baixa APK e abre **diretamente o instalador do Android** (`expo-intent-launcher` + `getContentUriAsync`/FileProvider; compartilhamento só como fallback).
+- **Atualizador:** consulta `GitHub Releases` do repo do APK; mostra aviso na Início e em Configurações; baixa APK e abre **diretamente o instalador do Android** via `expo-intent-launcher` + `getContentUriAsync`/FileProvider (`ACTION_VIEW` com `com.android.packageinstaller` → `ACTION_VIEW` com MIME → `ACTION_INSTALL_PACKAGE` → configurações de "instalar apps desconhecidos"). **Nunca** usar `expo-sharing` para atualizar (abria WhatsApp/Gmail).
 - **PWA:** `manifest.json`, ícones 192/512, `sw.js` com precache de todos os bundles, modo tela cheia e offline.
 
 ## 3. Serviços e credenciais (URLs públicas, não segredos)
@@ -77,7 +77,7 @@ npm install                # reinstalar dependências (não copiar node_modules)
 npm start                  # Expo dev (QR Code / Expo Go)
 npm run web                # web local
 npm run typecheck          # tsc --noEmit
-npm test                   # 71 testes (node:test + tsx)
+npm test                   # 72 testes (node:test + tsx)
 npm run export:web         # expo export --platform web + patch PWA em dist/index.html + sw.js
 npm run desktop            # abrir Electron usando dist/
 npm run desktop:package    # exporta web + gera release/Evolua-win32-x64/Evolua.exe
@@ -92,7 +92,7 @@ Em comandos `eas build` fora do Actions, usar `$env:EAS_NO_VCS='1'` se a pasta n
 **Caminho automático (recomendado):** aumentar `"version"` em `app.json` → **Commit to main → Push origin** (GitHub Desktop) ou `npm run publish:all`. O GitHub Actions cuida de: PWA no Pages → mirror para o repo do APK → build EAS → Release `v<versão>` com `Evolua.apk`. O app no Android detecta e oferece "Atualizar" (instalador direto); a PWA atualiza sozinha.
 
 ## 7. Verificação já feita
-- `typecheck` OK · **71 testes** passando · `git status` limpo (commit `b98108e` nos dois repos).
+- `typecheck` OK · **72 testes** passando · `git status` limpo (commit `2137a9c` nos dois repos).
 - E2E web: autenticação, modo local, sincronização entre 2 dispositivos/2 usuários (upload/pull/edição/exclusão com tombstone/offline→online/logout→login), Rank/seguidos/foguinho/@usuario/comparação, aviso de atualização simulado, PWA offline (7/7) — **0 erros de console**.
 - Desktop Electron: login + sincronização validados no `.exe` empacotado.
 - Automação Actions: Release **`v1.0.2`** publicada automaticamente com `Evolua.apk` (96,8 MB); site https://pedro-queir0z.github.io/ no ar com PWA.
@@ -105,6 +105,7 @@ Em comandos `eas build` fora do Actions, usar `$env:EAS_NO_VCS='1'` se a pasta n
 - **GitHub Pages em subpath não funciona** com Expo Router (paths absolutos): usar repo *user site* `Pedro-Queir0z.github.io` na raiz.
 - **Service worker:** precache precisa incluir **todos** os bundles sob `dist/_expo` (inclusive routes lazy); gerado automaticamente por `scripts/patch-web.mjs`.
 - **Versão instalada:** ler de `app.json` importado diretamente (`src/services/updater.ts`), pois `Constants.expoConfig?.version` retorna `null` na exportação web estática.
+- **Sincronização de perfil entre contas:** após a migração 002 (`evolua_profiles` legível por todos para o Rank), `pullRemote` filtra `user_id=eq.<eu>` e `parseRemotePull` valida o dono; conta nova já nasce com o próprio nome do cadastro (não herda o nome de outra conta).
 - **NV web:** evitar `useNativeDriver: true` no web (guard em `Sheet.tsx`/`Toast.tsx`); labels renderizam em UPPERCASE no DOM; datas são chaves locais `YYYY-MM-DD` (nunca `new Date('YYYY-MM-DD')`); sem `Pressable` aninhados.
 
 ## 9. Pendências / decisões
