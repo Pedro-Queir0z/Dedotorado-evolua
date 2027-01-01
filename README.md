@@ -53,7 +53,7 @@ Tudo é salvo **localmente no dispositivo** (sem cadastro obrigatório, conta ou
 
 ## Capturas de tela
 
-As imagens abaixo foram geradas a partir da versão web em viewport 390 × 844. A coleção completa (25 imagens) está em [`docs/screenshots/`](docs/screenshots/).
+As imagens abaixo foram geradas a partir da versão web em viewport 390 × 844. A coleção completa (27 imagens) está em [`docs/screenshots/`](docs/screenshots/).
 
 <table>
   <tr>
@@ -80,6 +80,10 @@ As imagens abaixo foram geradas a partir da versão web em viewport 390 × 844. 
     <td align="center"><img src="docs/screenshots/23-rank-foguinho.png" width="220" alt="Rank com foguinho de sequência" /><br /><sub><b>Rank</b> · foguinho e pontos pessoais</sub></td>
     <td align="center"><img src="docs/screenshots/24-rank-usuario.png" width="220" alt="Escolha de @usuario no Rank" /><br /><sub><b>Rank</b> · @usuario, seguidos e comparação</sub></td>
     <td align="center"><img src="docs/screenshots/25-atualizacoes.png" width="220" alt="Atualizações em Configurações" /><br /><sub><b>Atualizações</b> · versão e instalação</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/26-plano-semanal.png" width="220" alt="Plano semanal por dia da semana" /><br /><sub><b>Plano</b> · divisão e exercícios do dia</sub></td>
+    <td align="center"><img src="docs/screenshots/27-animacao-exercicio.png" width="220" alt="Animação de como fazer o exercício" /><br /><sub><b>Como fazer</b> · animação e passo a passo</sub></td>
   </tr>
 </table>
 
