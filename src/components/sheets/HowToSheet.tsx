@@ -70,7 +70,7 @@ export function HowToSheet({ visible, exercise, onClose }: HowToSheetProps) {
         </AppText>
       </View>
       <AppText variant="caption" color={colors.textMuted} style={{ marginTop: 10, fontSize: 11, lineHeight: 16 }}>
-        Animação ilustrativa do padrão de movimento. Execute no seu ritmo e, se sentir dor, interrompa e revise a
+        Animação anatômica do padrão de movimento. Execute no seu ritmo e, se sentir dor, interrompa e revise a
         postura ou reduza a carga.
       </AppText>
     </Sheet>
