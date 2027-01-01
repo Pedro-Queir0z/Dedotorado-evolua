@@ -17,7 +17,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Mci } from '@/components/ui/Icon';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
-import { getAnimationGuide } from '@/domain/exerciseAnimation';
+import { getExerciseGuide } from '@/domain/exerciseGuides';
 import { useToast } from '@/components/ui/Toast';
 import {
   formatDateBadge,
@@ -66,7 +66,7 @@ export default function ExerciseScreen() {
 
   const exercise = useMemo(() => data.exercises.find((item) => item.id === exerciseId), [data.exercises, exerciseId]);
   const guide = useMemo(
-    () => (exercise ? getAnimationGuide(exercise.name, exercise.groupId, exercise.animationKind) : null),
+    () => (exercise ? getExerciseGuide(exercise.id, exercise.name, exercise.groupId, exercise.animationKind) : null),
     [exercise],
   );
   const group = useMemo(
@@ -282,7 +282,7 @@ export default function ExerciseScreen() {
                 testID="open-howto"
               />
             </View>
-            <ExerciseAnimation kind={guide.kind} playing size={260} />
+            <ExerciseAnimation exerciseId={exercise.id} kind={guide.kind} playing size={260} />
             <AppText variant="caption" color={colors.textMuted} style={{ fontSize: 11, textAlign: 'center' }}>
               {guide.breathing}
             </AppText>

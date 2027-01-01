@@ -1,5 +1,5 @@
 /* Evolua PWA: cache offline do app (nunca intercepta chamadas de API). */
-const CACHE = 'evolua-v1.0.6';
+const CACHE = 'evolua-v1.0.7';
 const PRECACHE = [
   '/',
   '/index.html',

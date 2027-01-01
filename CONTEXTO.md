@@ -3,7 +3,7 @@
 Este arquivo serve para retomar o desenvolvimento em outro computador / nova conversa.
 Leia este arquivo primeiro e depois `README.md` na raiz do projeto.
 
-**Data do último resumo:** 01/01/2027 · **Versão atual:** `1.0.6` (app.json)
+**Data do último resumo:** 01/01/2027 · **Versão atual:** `1.0.7` (app.json)
 
 ---
 
@@ -78,7 +78,7 @@ npm install                # reinstalar dependências (não copiar node_modules)
 npm start                  # Expo dev (QR Code / Expo Go)
 npm run web                # web local
 npm run typecheck          # tsc --noEmit
-npm test                   # 78 testes (node:test + tsx)
+npm test                   # 82 testes (node:test + tsx)
 npm run export:web         # expo export --platform web + patch PWA em dist/index.html + sw.js
 npm run desktop            # abrir Electron usando dist/
 npm run desktop:package    # exporta web + gera release/Evolua-win32-x64/Evolua.exe

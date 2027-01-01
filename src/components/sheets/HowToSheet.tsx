@@ -5,7 +5,7 @@ import { ExerciseAnimation } from '@/components/ExerciseAnimation';
 import { Sheet } from '@/components/ui/Sheet';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
-import { getAnimationGuide } from '@/domain/exerciseAnimation';
+import { getExerciseGuide } from '@/domain/exerciseGuides';
 import type { Exercise } from '@/domain/types';
 import { colors } from '@/theme';
 
@@ -24,12 +24,12 @@ export function HowToSheet({ visible, exercise, onClose }: HowToSheetProps) {
   }, [visible, exercise?.id]);
 
   if (!exercise) return null;
-  const guide = getAnimationGuide(exercise.name, exercise.groupId, exercise.animationKind);
+  const guide = getExerciseGuide(exercise.id, exercise.name, exercise.groupId, exercise.animationKind);
 
   return (
     <Sheet visible={visible} onClose={onClose} title="Como fazer" testID="howto-sheet">
       <View style={styles.stage}>
-        <ExerciseAnimation kind={guide.kind} playing={playing} size={280} />
+        <ExerciseAnimation exerciseId={exercise.id} kind={guide.kind} playing={playing} size={280} />
       </View>
 
       <View style={styles.captionRow}>
