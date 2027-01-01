@@ -33,6 +33,10 @@ Tudo é salvo **localmente no dispositivo** (sem cadastro obrigatório, conta ou
 - Recordes pessoais de força (por carga) e de cardio (por distância), com acesso direto ao exercício.
 - Lista de progresso por exercício com variação percentual e sparkline; no cardio, evolução por modalidade.
 
+### Plano semanal e animações
+- **Meu plano** (acessível em **Treinos → Meu plano semanal**): monte sua divisão por dia da semana (segunda a domingo) escolhendo grupos musculares e/ou exercícios específicos; vem com uma divisão sugerida editável, card “Treinar” para o dia de hoje e sincronização com sua conta.
+- **Como fazer:** cada exercício do plano e da tela do exercício tem um botão de play que abre uma **animação vetorial ilustrativa do movimento** (8 padrões: empurrar, puxar, flexão, extensão, agachar, quadril, elevação e core), com passo a passo, respiração e pausar/reproduzir. Funciona 100% offline; exercícios personalizados podem escolher o padrão ou tê-lo inferido pelo nome.
+
 ### Rank e sequência
 - **Foguinho (streak)**: dias consecutivos com musculação ou cardio, no estilo Duolingo — continua vivo se você treinar hoje ou até o fim do dia seguinte após o último treino; mostra também a melhor sequência e um lembrete para treinar hoje.
 - **Rankings diário, semanal, mensal e anual** por pontos (dias ativos × 20 + volume ÷ 100 + minutos de cardio), com filtro **Todos / Seguidos** e sua posição.
@@ -205,6 +209,7 @@ Para usar o mesmo histórico no celular e no computador, configure um projeto gr
    ```
 3. Rode **uma única vez** o script [`neon/migrations/001_init.sql`](neon/migrations/001_init.sql) no **SQL Editor** do Neon e clique em **Refresh schema cache** na página do Data API.
 4. Para habilitar **Rank, seguidos e foguinho compartilhado**, rode também [`neon/migrations/002_social.sql`](neon/migrations/002_social.sql) no SQL Editor e clique em **Refresh schema cache** novamente. Sem essa migração, o foguinho e os pontos pessoais continuam funcionando offline, mas o ranking social informa que ainda não foi configurado.
+5. Para sincronizar o **plano semanal** e o tipo de animação entre dispositivos, rode [`neon/migrations/003_weekly_plan.sql`](neon/migrations/003_weekly_plan.sql) no SQL Editor e clique em **Refresh schema cache**. Sem ela, o plano funciona localmente e o restante da sincronização continua normal.
 4. Reinicie o Expo (`npm start` / `npm run web`) ou regenere o desktop (`npm run desktop:package`).
 
 Sem `.env`, o app roda 100% local (sem tela de login). Com `.env`, a primeira tela permite **entrar/criar conta** ou **usar sem conta (só neste dispositivo)**.
@@ -275,6 +280,7 @@ eas.json                      Perfis de build do EAS (APK Android + env do Neon)
 neon/
   migrations/001_init.sql   Tabelas, RLS e permissões do Data API (executar 1x no Neon)
   migrations/002_social.sql Perfis públicos, seguidos e estatísticas de ranking (executar 1x)
+  migrations/003_weekly_plan.sql Plano semanal e tipo de animação (executar 1x)
 desktop/
   main.cjs                  Janela Electron + servidor local que serve dist/ (rotas SPA)
 scripts/
@@ -339,7 +345,7 @@ Em **Configurações → Dados e histórico**:
 
 ```bash
 npm run typecheck   # TypeScript estrito
-npm test            # 72 testes de domínio/dados (node:test + tsx)
+npm test            # 78 testes de domínio/dados (node:test + tsx)
 ```
 
 Os testes cobrem manipulação de datas locais e rótulos relativos ("Hoje", "Ontem", "Amanhã"), formatação/parsing pt-BR, cálculos de volume, 1RM, recordes, séries semanais, comparação de períodos, resumo de histórico, geração do seed e normalização dos dados persistidos.

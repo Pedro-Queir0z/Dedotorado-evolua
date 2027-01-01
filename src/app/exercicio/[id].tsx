@@ -4,10 +4,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ExerciseAnimation } from '@/components/ExerciseAnimation';
 import { GroupIconBadge } from '@/components/Badges';
 import { LineChart } from '@/components/charts/LineChart';
 import { DetailHeader, Screen, SectionHeader } from '@/components/Screen';
 import { ExerciseFormSheet } from '@/components/sheets/ExerciseFormSheet';
+import { HowToSheet } from '@/components/sheets/HowToSheet';
 import { LogWorkoutSheet } from '@/components/sheets/LogWorkoutSheet';
 import { AppButton, IconButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
@@ -15,6 +17,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Mci } from '@/components/ui/Icon';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { getAnimationGuide } from '@/domain/exerciseAnimation';
 import { useToast } from '@/components/ui/Toast';
 import {
   formatDateBadge,
@@ -59,8 +62,13 @@ export default function ExerciseScreen() {
   const [pendingDelete, setPendingDelete] = useState<StrengthSession | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [pendingDeleteExercise, setPendingDeleteExercise] = useState(false);
+  const [howToOpen, setHowToOpen] = useState(false);
 
   const exercise = useMemo(() => data.exercises.find((item) => item.id === exerciseId), [data.exercises, exerciseId]);
+  const guide = useMemo(
+    () => (exercise ? getAnimationGuide(exercise.name, exercise.groupId, exercise.animationKind) : null),
+    [exercise],
+  );
   const group = useMemo(
     () => data.groups.find((item) => item.id === exercise?.groupId),
     [data.groups, exercise?.groupId],
@@ -254,6 +262,33 @@ export default function ExerciseScreen() {
           </LinearGradient>
         </View>
 
+        {guide ? (
+          <View style={styles.howToCard} testID="exercise-howto">
+            <View style={styles.howToHeader}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <AppText variant="label" color={colors.lime} style={{ fontSize: 10 }}>
+                  COMO FAZER
+                </AppText>
+                <AppText variant="h3" style={{ fontSize: 16, marginTop: 3 }}>
+                  {guide.title}
+                </AppText>
+              </View>
+              <AppButton
+                title="Ver passo a passo"
+                variant="secondary"
+                size="sm"
+                icon="play"
+                onPress={() => setHowToOpen(true)}
+                testID="open-howto"
+              />
+            </View>
+            <ExerciseAnimation kind={guide.kind} playing size={260} />
+            <AppText variant="caption" color={colors.textMuted} style={{ fontSize: 11, textAlign: 'center' }}>
+              {guide.breathing}
+            </AppText>
+          </View>
+        ) : null}
+
         {!hasSessions ? (
           <View style={styles.emptyCard}>
             <EmptyState
@@ -414,6 +449,8 @@ export default function ExerciseScreen() {
           setTimeout(() => setPendingDeleteExercise(true), 280);
         }}
       />
+
+      <HowToSheet visible={howToOpen} exercise={exercise ?? null} onClose={() => setHowToOpen(false)} />
 
       <ConfirmDialog
         visible={Boolean(pendingDelete)}
@@ -726,6 +763,16 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     lineHeight: 14,
   },
+  howToCard: {
+    marginTop: 16,
+    padding: 14,
+    borderRadius: radius.xl,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 8,
+  },
+  howToHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   emptyCard: {
     backgroundColor: colors.surface,
     borderRadius: 22,

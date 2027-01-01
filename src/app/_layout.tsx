@@ -138,6 +138,7 @@ function AppShell() {
         }}
       >
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="plano" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="grupo/[id]" />
         <Stack.Screen name="exercicio/[id]" />
         <Stack.Screen name="cardio/[modality]" />

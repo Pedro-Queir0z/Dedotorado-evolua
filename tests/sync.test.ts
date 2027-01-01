@@ -55,7 +55,7 @@ function baseData(): AppData {
 }
 
 function emptyPull(): RemotePull {
-  return { profiles: [], exercises: [], strengthSessions: [], cardioSessions: [] };
+  return { profiles: [], exercises: [], strengthSessions: [], cardioSessions: [], weeklyPlans: [] };
 }
 
 test('computeTombstones registra exclusões e limpa ao readicionar', () => {
@@ -131,6 +131,7 @@ test('parseRemotePull separa registros ativos, excluídos e cursor', () => {
         server_updated_at: '2026-12-22T11:00:02.000Z',
       },
     ],
+    weeklyPlans: [],
   };
 
   const parsed = parseRemotePull(pull);

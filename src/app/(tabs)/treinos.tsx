@@ -101,6 +101,25 @@ export default function TreinosScreen() {
           />
         </View>
 
+        <Pressable
+          testID="open-weekly-plan"
+          accessibilityRole="button"
+          accessibilityLabel="Abrir plano semanal"
+          onPress={() => router.push('/plano')}
+          style={({ pressed }) => [styles.planCard, pressed ? styles.pressed : null]}
+        >
+          <View style={styles.planIcon}>
+            <Mci name="calendar-week" size={20} color={colors.lime} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <AppText variant="bodySemibold">Meu plano semanal</AppText>
+            <AppText variant="caption" color={colors.textMuted} numberOfLines={1} style={{ fontSize: 11.5 }}>
+              {`Monte sua divisão por dia e veja a animação de cada exercício`}
+            </AppText>
+          </View>
+          <Mci name="chevron-right" size={20} color={colors.textMuted} />
+        </Pressable>
+
         <TextField
           value={search}
           onChangeText={setSearch}
@@ -322,6 +341,27 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
     paddingTop: 12,
+  },
+  planCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 16,
+    padding: 13,
+    borderRadius: 18,
+    backgroundColor: colors.limeSoft,
+    borderWidth: 1,
+    borderColor: colors.limeBorder,
+  },
+  planIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceHigh,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
   },
   header: {
     flexDirection: 'row',

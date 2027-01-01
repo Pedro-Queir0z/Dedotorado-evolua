@@ -135,6 +135,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       await pushRows('evolua_exercises', payloads.exercises);
       await pushRows('evolua_strength_sessions', payloads.strengthSessions);
       await pushRows('evolua_cardio_sessions', payloads.cardioSessions);
+      await pushRows('evolua_weekly_plans', payloads.weeklyPlans);
 
       const nextState: SyncState = {
         cursor: parsed.maxServerUpdatedAt ?? state.cursor ?? nowIso,

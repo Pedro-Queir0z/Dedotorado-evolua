@@ -7,6 +7,7 @@
  * para propagar remoções entre dispositivos.
  */
 
+import { mergeWeeklyPlan, type WeeklyPlan } from './plan';
 import type {
   AppData,
   CardioSession,
@@ -53,6 +54,7 @@ export interface RemoteExerciseRow {
   is_custom: boolean;
   created_at: string;
   updated_at: string;
+  animation_kind?: string | null;
   deleted_at?: string | null;
   server_updated_at: string;
 }
@@ -85,15 +87,24 @@ export interface RemoteCardioSessionRow {
   server_updated_at: string;
 }
 
+export interface RemoteWeeklyPlanRow {
+  user_id: string;
+  plan: unknown;
+  updated_at: string;
+  server_updated_at: string;
+}
+
 export interface RemotePull {
   profiles: RemoteProfileRow[];
   exercises: RemoteExerciseRow[];
   strengthSessions: RemoteStrengthSessionRow[];
   cardioSessions: RemoteCardioSessionRow[];
+  weeklyPlans: RemoteWeeklyPlanRow[];
 }
 
 export interface ParsedRemote {
   profile: RemoteProfileRow | null;
+  weeklyPlan: RemoteWeeklyPlanRow | null;
   exercises: Exercise[];
   deletedExercises: TombstoneMap;
   strengthSessions: StrengthSession[];
@@ -180,11 +191,17 @@ export function parseRemotePull(pull: RemotePull, ownerId?: string | null): Pars
     ...pull.exercises.map((row) => row.server_updated_at),
     ...pull.strengthSessions.map((row) => row.server_updated_at),
     ...pull.cardioSessions.map((row) => row.server_updated_at),
+    ...pull.weeklyPlans.map((row) => row.server_updated_at),
   ]);
 
   const profile =
     ownProfiles
       .filter((row) => !row.deleted_at)
+      .sort((a, b) => stampMs(b.updated_at) - stampMs(a.updated_at))[0] ?? null;
+
+  const weeklyPlan =
+    pull.weeklyPlans
+      .slice()
       .sort((a, b) => stampMs(b.updated_at) - stampMs(a.updated_at))[0] ?? null;
 
   const split = <T>(rows: Array<T & { deleted_at?: string | null }>) => {
@@ -206,6 +223,7 @@ export function parseRemotePull(pull: RemotePull, ownerId?: string | null): Pars
 
   return {
     profile,
+    weeklyPlan,
     exercises: ex.active.map((row) => ({
       id: row.id,
       groupId: row.group_id,
@@ -214,6 +232,7 @@ export function parseRemotePull(pull: RemotePull, ownerId?: string | null): Pars
       isCustom: row.is_custom === true,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
+      animationKind: row.animation_kind ?? undefined,
     })),
     deletedExercises: ex.deleted,
     strengthSessions: strength.active.map((row) => ({
@@ -366,6 +385,7 @@ export function mergeRemoteIntoAppData(
       version: local.version,
       profile,
       isDemo,
+      weeklyPlan: mergeWeeklyPlan(local.weeklyPlan, remote.weeklyPlan?.updated_at, remote.weeklyPlan?.plan),
       exercises: exercises.items,
       strengthSessions,
       cardioSessions: cardio.items,
@@ -389,6 +409,7 @@ export function buildUpsertPayloads(
   exercises: Record<string, unknown>[];
   strengthSessions: Record<string, unknown>[];
   cardioSessions: Record<string, unknown>[];
+  weeklyPlans: Record<string, unknown>[];
 } {
   const stampFor = (entity: { updatedAt?: string; createdAt?: string }) =>
     entity.updatedAt || entity.createdAt || nowIso;
@@ -411,6 +432,7 @@ export function buildUpsertPayloads(
     is_custom: item.isCustom === true,
     created_at: item.createdAt || nowIso,
     updated_at: stampFor(item),
+    animation_kind: item.animationKind ?? null,
     deleted_at: null,
   }));
   for (const [id, deletedAt] of Object.entries(tombstones.exercises)) {
@@ -421,6 +443,7 @@ export function buildUpsertPayloads(
       name: 'Excluído',
       equipment: 'Livre',
       is_custom: false,
+      animation_kind: null,
       created_at: deletedAt,
       updated_at: deletedAt,
       deleted_at: deletedAt,
@@ -486,5 +509,12 @@ export function buildUpsertPayloads(
     exercises: exerciseRows,
     strengthSessions: strengthRows,
     cardioSessions: cardioRows,
+    weeklyPlans: [
+      {
+        user_id: userId,
+        plan: data.weeklyPlan ?? null,
+        updated_at: data.weeklyPlan?.updatedAt || nowIso,
+      },
+    ],
   };
 }

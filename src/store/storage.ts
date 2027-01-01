@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CARDIO_MODALITIES, DEFAULT_EXERCISES, DEFAULT_GROUPS } from '@/data/catalog';
 import { DEFAULT_PROFILE } from '@/data/seed';
 import { isValidDateKey } from '@/domain/dates';
+import { normalizeWeeklyPlan } from '@/domain/plan';
 import {
   APP_DATA_VERSION,
   type AppData,
@@ -114,6 +115,7 @@ function normalizeExercises(raw: unknown, groups: MuscleGroup[]): Exercise[] {
       isCustom: candidate.isCustom === true,
       createdAt: asString(candidate.createdAt, new Date().toISOString()),
       updatedAt: asString(candidate.updatedAt) || undefined,
+      animationKind: asString(candidate.animationKind) || undefined,
     });
   }
   return exercises;
@@ -202,6 +204,7 @@ export function normalizeAppData(raw: unknown): AppData | null {
     strengthSessions: normalizeStrengthSessions(candidate.strengthSessions, exerciseIds),
     cardioSessions: normalizeCardioSessions(candidate.cardioSessions),
     isDemo: candidate.isDemo === true,
+    weeklyPlan: candidate.weeklyPlan === undefined ? undefined : normalizeWeeklyPlan(candidate.weeklyPlan),
   };
 }
 

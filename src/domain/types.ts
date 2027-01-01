@@ -14,6 +14,8 @@ export interface MuscleGroup {
   order: number;
 }
 
+import type { WeeklyPlan } from './plan';
+
 export interface Exercise {
   id: string;
   groupId: string;
@@ -22,6 +24,8 @@ export interface Exercise {
   isCustom: boolean;
   createdAt: string;
   updatedAt?: string;
+  /** Padrão de movimento para a animação ilustrativa. */
+  animationKind?: string;
 }
 
 export interface WorkoutSet {
@@ -76,12 +80,14 @@ export interface AppData {
   strengthSessions: StrengthSession[];
   cardioSessions: CardioSession[];
   isDemo: boolean;
+  weeklyPlan?: WeeklyPlan;
 }
 
 export interface ExerciseInput {
   name: string;
   groupId: string;
   equipment: string;
+  animationKind?: string;
 }
 
 export interface StrengthSessionInput {

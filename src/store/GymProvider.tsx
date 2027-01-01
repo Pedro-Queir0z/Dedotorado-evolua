@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { createDemoData } from '@/data/seed';
 import { makeId } from '@/domain/ids';
+import { createDefaultPlan, type WeeklyPlan } from '@/domain/plan';
 import { getTopWeight } from '@/domain/metrics';
 import type {
   AppData,
@@ -45,6 +46,8 @@ interface GymContextValue {
   updateProfile: (patch: Partial<Profile>) => void;
   clearHistory: () => void;
   restoreDemo: () => void;
+  /** Atualiza a divisão semanal de treinos. */
+  updateWeeklyPlan: (updater: (plan: WeeklyPlan) => WeeklyPlan) => void;
 }
 
 const GymContext = createContext<GymContextValue | null>(null);
@@ -71,7 +74,10 @@ export interface GymProviderProps {
 }
 
 export function GymProvider({ children, storageKey = STORAGE_KEY }: GymProviderProps) {
-  const [data, setData] = useState<AppData>(() => createDemoData());
+  const [data, setData] = useState<AppData>(() => ({
+    ...createDemoData(),
+    weeklyPlan: createDefaultPlan(),
+  }));
   const [hydrated, setHydrated] = useState(false);
   const [changeToken, setChangeToken] = useState(0);
 
@@ -113,6 +119,7 @@ export function GymProvider({ children, storageKey = STORAGE_KEY }: GymProviderP
       isCustom: true,
       createdAt: now,
       updatedAt: now,
+      animationKind: input.animationKind,
     };
     commit((prev) => ({ ...prev, exercises: [...prev.exercises, exercise] }));
     return exercise;
@@ -129,6 +136,7 @@ export function GymProvider({ children, storageKey = STORAGE_KEY }: GymProviderP
               groupId: input.groupId,
               name: input.name.trim().slice(0, 60),
               equipment: input.equipment.trim().slice(0, 30) || 'Livre',
+              animationKind: input.animationKind,
               updatedAt: now,
             }
           : exercise,
@@ -283,6 +291,17 @@ export function GymProvider({ children, storageKey = STORAGE_KEY }: GymProviderP
     }));
   }, [commit]);
 
+  const updateWeeklyPlan = useCallback(
+    (updater: (plan: WeeklyPlan) => WeeklyPlan): void => {
+      commit((prev) => {
+        const current = prev.weeklyPlan ?? createDefaultPlan();
+        const next = updater(current);
+        return { ...prev, weeklyPlan: { ...next, updatedAt: new Date().toISOString() } };
+      });
+    },
+    [commit],
+  );
+
   const value = useMemo<GymContextValue>(
     () => ({
       data,
@@ -299,6 +318,7 @@ export function GymProvider({ children, storageKey = STORAGE_KEY }: GymProviderP
       updateProfile,
       clearHistory,
       restoreDemo,
+      updateWeeklyPlan,
     }),
     [
       data,
@@ -315,6 +335,7 @@ export function GymProvider({ children, storageKey = STORAGE_KEY }: GymProviderP
       updateProfile,
       clearHistory,
       restoreDemo,
+      updateWeeklyPlan,
     ],
   );
 

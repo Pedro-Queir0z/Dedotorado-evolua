@@ -15,6 +15,7 @@ import type {
   RemoteProfileRow,
   RemotePull,
   RemoteStrengthSessionRow,
+  RemoteWeeklyPlanRow,
 } from '@/domain/sync';
 
 const AUTH_URL = (process.env.EXPO_PUBLIC_NEON_AUTH_URL || '').replace(/\/+$/, '');
@@ -368,8 +369,10 @@ async function dataApiRequest<T>(
   if (!response.ok) {
     const text = await response.text();
     let message = `Erro na sincronização (${response.status}).`;
+    let errorCode: string | undefined;
     try {
       const parsed = JSON.parse(text) as { message?: string; details?: string; code?: string };
+      errorCode = parsed.code;
       if (parsed.code === 'PGRST205') {
         message = 'Banco ainda não configurado: execute o SQL de migração no Neon.';
       } else if (parsed.message) {
@@ -378,7 +381,7 @@ async function dataApiRequest<T>(
     } catch {
       // mantém mensagem genérica
     }
-    throw new CloudError(message, response.status);
+    throw new CloudError(message, response.status, errorCode);
   }
 
   if (response.status === 204 || response.headers.get('content-length') === '0') {
@@ -403,14 +406,19 @@ export async function pullRemote(cursor: string | null, userId: string): Promise
   // o perfil sincronizado precisa ser filtrado ao dono da conta.
   const ownProfile = `&user_id=eq.${encodeURIComponent(userId)}`;
 
-  const [profiles, exercises, strengthSessions, cardioSessions] = await Promise.all([
+  const [profiles, exercises, strengthSessions, cardioSessions, weeklyPlans] = await Promise.all([
     dataApiRequest<RemoteProfileRow[]>(`/evolua_profiles${query}${ownProfile}`),
     paginate<RemoteExerciseRow>(`/evolua_exercises${query}`),
     paginate<RemoteStrengthSessionRow>(`/evolua_strength_sessions${query}`),
     paginate<RemoteCardioSessionRow>(`/evolua_cardio_sessions${query}`),
+    dataApiRequest<RemoteWeeklyPlanRow[]>(`/evolua_weekly_plans${query}${ownProfile}`).catch((error) => {
+      // Migração 003 ainda não aplicada: segue sincronizando o restante sem quebrar.
+      if (error instanceof CloudError && (error.code === 'PGRST205' || error.status === 404)) return [];
+      throw error;
+    }),
   ]);
 
-  return { profiles, exercises, strengthSessions, cardioSessions };
+  return { profiles, exercises, strengthSessions, cardioSessions, weeklyPlans };
 }
 
 async function paginate<T>(baseQuery: string): Promise<T[]> {
@@ -425,18 +433,40 @@ async function paginate<T>(baseQuery: string): Promise<T[]> {
 }
 
 export async function pushRows(
-  table: 'evolua_profiles' | 'evolua_exercises' | 'evolua_strength_sessions' | 'evolua_cardio_sessions',
+  table:
+    | 'evolua_profiles'
+    | 'evolua_exercises'
+    | 'evolua_strength_sessions'
+    | 'evolua_cardio_sessions'
+    | 'evolua_weekly_plans',
   rows: Record<string, unknown>[],
 ): Promise<void> {
   assertCloudEnabled();
-  const onConflict = table === 'evolua_profiles' ? 'user_id' : 'user_id,id';
+  const onConflict = table === 'evolua_profiles' || table === 'evolua_weekly_plans' ? 'user_id' : 'user_id,id';
   for (let index = 0; index < rows.length; index += BATCH_SIZE) {
     const batch = rows.slice(index, index + BATCH_SIZE);
-    await dataApiRequest(`${table}?on_conflict=${onConflict}`, {
-      method: 'POST',
-      body: batch,
-      prefer: 'resolution=merge-duplicates,return=minimal',
-    });
+    try {
+      await dataApiRequest(`${table}?on_conflict=${onConflict}`, {
+        method: 'POST',
+        body: batch,
+        prefer: 'resolution=merge-duplicates,return=minimal',
+      });
+    } catch (error) {
+      const code = error instanceof CloudError ? error.code : undefined;
+      // Migração 003 pendente: ignora a tabela de plano sem travar o sync.
+      if (table === 'evolua_weekly_plans' && (code === 'PGRST205' || (error instanceof CloudError && error.status === 404))) continue;
+      // Coluna animation_kind ainda não criada: reenvia o lote sem ela.
+      if (table === 'evolua_exercises' && (code === 'PGRST204' || code === '42703')) {
+        const stripped = batch.map(({ animation_kind: _ignored, ...rest }) => rest);
+        await dataApiRequest(`${table}?on_conflict=${onConflict}`, {
+          method: 'POST',
+          body: stripped,
+          prefer: 'resolution=merge-duplicates,return=minimal',
+        });
+        continue;
+      }
+      throw error;
+    }
   }
 }
 
