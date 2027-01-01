@@ -3,7 +3,7 @@
 Este arquivo serve para retomar o desenvolvimento em outro computador / nova conversa.
 Leia este arquivo primeiro e depois `README.md` na raiz do projeto.
 
-**Data do último resumo:** 01/01/2027 · **Versão atual:** `1.0.7` (app.json)
+**Data do último resumo:** 01/01/2027 · **Versão atual:** `1.0.8` (app.json)
 
 ---
 

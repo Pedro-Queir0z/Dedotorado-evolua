@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Ellipse, Line, Path, Polygon, Rect } from 'react-native-svg';
 
 import {
@@ -15,7 +15,7 @@ import { colors } from '@/theme';
 
 const W = 300;
 const H = 210;
-const FRAME_MS = 36;
+const FRAME_MS = Platform.OS === 'web' ? 36 : 90;
 
 const SKIN = '#E5B58E';
 const SKIN_SHADE = '#C9926C';
@@ -112,15 +112,8 @@ export function ExerciseAnimation({ exerciseId, kind, playing = true, size = W }
       testID={`animation-${scene.guideKind}`}
       accessibilityLabel={`Animação de ${guide.title}`}
     >
-      <View style={[styles.stage, { transform: [{ scale }] }]}>
-        <Svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
-          <defs>
-            <linearGradient id="stageBg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#131D17" />
-              <stop offset="100%" stopColor="#0B110E" />
-            </linearGradient>
-          </defs>
-          <Rect x="0" y="0" width={W} height={H} rx="18" fill="url(#stageBg)" />
+      <Svg width={size} height={H * scale} viewBox={`0 0 ${W} ${H}`}>
+          <Rect x="0" y="0" width={W} height={H} rx="18" fill="#131D17" />
           <Line x1="20" y1="192" x2="280" y2="192" stroke={MUTED} strokeWidth="2" strokeLinecap="round" />
           <Ellipse cx="150" cy="194" rx="82" ry="5" fill="rgba(0,0,0,0.30)" />
 
@@ -191,8 +184,7 @@ export function ExerciseAnimation({ exerciseId, kind, playing = true, size = W }
 
           {/* Equipamento / carga em movimento */}
           <Equipment scene={scene} pose={s} bilateral={bilateral} />
-        </Svg>
-      </View>
+      </Svg>
     </View>
   );
 }
@@ -404,5 +396,4 @@ function Equipment({
 
 const styles = StyleSheet.create({
   wrap: { alignSelf: 'center', overflow: 'hidden', borderRadius: 18 },
-  stage: { width: W, height: H, transformOrigin: 'top left' },
 });

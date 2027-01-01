@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AnimationBoundary } from '@/components/AnimationBoundary';
 import { ExerciseAnimation } from '@/components/ExerciseAnimation';
 import { GroupIconBadge } from '@/components/Badges';
 import { LineChart } from '@/components/charts/LineChart';
@@ -282,7 +283,9 @@ export default function ExerciseScreen() {
                 testID="open-howto"
               />
             </View>
-            <ExerciseAnimation exerciseId={exercise.id} kind={guide.kind} playing size={260} />
+            <AnimationBoundary>
+              <ExerciseAnimation exerciseId={exercise.id} kind={guide.kind} playing size={260} />
+            </AnimationBoundary>
             <AppText variant="caption" color={colors.textMuted} style={{ fontSize: 11, textAlign: 'center' }}>
               {guide.breathing}
             </AppText>

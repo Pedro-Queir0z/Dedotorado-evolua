@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AnimationBoundary } from '@/components/AnimationBoundary';
 import { ExerciseAnimation } from '@/components/ExerciseAnimation';
 import { Sheet } from '@/components/ui/Sheet';
 import { AppButton } from '@/components/ui/AppButton';
@@ -29,7 +30,9 @@ export function HowToSheet({ visible, exercise, onClose }: HowToSheetProps) {
   return (
     <Sheet visible={visible} onClose={onClose} title="Como fazer" testID="howto-sheet">
       <View style={styles.stage}>
-        <ExerciseAnimation exerciseId={exercise.id} kind={guide.kind} playing={playing} size={280} />
+        <AnimationBoundary>
+          <ExerciseAnimation exerciseId={exercise.id} kind={guide.kind} playing={playing} size={280} />
+        </AnimationBoundary>
       </View>
 
       <View style={styles.captionRow}>
