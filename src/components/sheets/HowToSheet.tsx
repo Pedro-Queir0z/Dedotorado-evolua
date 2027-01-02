@@ -1,11 +1,8 @@
-import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AnimationBoundary } from '@/components/AnimationBoundary';
-import { ExerciseAnimation } from '@/components/ExerciseAnimation';
-import { Sheet } from '@/components/ui/Sheet';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
+import { Sheet } from '@/components/ui/Sheet';
 import { getExerciseGuide } from '@/domain/exerciseGuides';
 import type { Exercise } from '@/domain/types';
 import { colors } from '@/theme';
@@ -16,41 +13,18 @@ interface HowToSheetProps {
   onClose: () => void;
 }
 
-/** Mostra a animação ilustrativa e o passo a passo de execução de um exercício. */
+/** Passo a passo textual de execução de um exercício (sem animações). */
 export function HowToSheet({ visible, exercise, onClose }: HowToSheetProps) {
-  const [playing, setPlaying] = useState(true);
-
-  useEffect(() => {
-    if (visible) setPlaying(true);
-  }, [visible, exercise?.id]);
-
   if (!exercise) return null;
   const guide = getExerciseGuide(exercise.id, exercise.name, exercise.groupId, exercise.animationKind);
 
   return (
     <Sheet visible={visible} onClose={onClose} title="Como fazer" testID="howto-sheet">
-      <View style={styles.stage}>
-        <AnimationBoundary>
-          <ExerciseAnimation exerciseId={exercise.id} kind={guide.kind} playing={playing} size={280} />
-        </AnimationBoundary>
-      </View>
-
-      <View style={styles.captionRow}>
-        <AppText variant="h3" style={{ flex: 1 }} numberOfLines={2}>
-          {exercise.name}
-        </AppText>
-        <AppButton
-          title={playing ? 'Pausar' : 'Reproduzir'}
-          variant="secondary"
-          size="sm"
-          icon={playing ? 'pause' : 'play'}
-          onPress={() => setPlaying((value) => !value)}
-          testID="howto-toggle"
-        />
-      </View>
-
-      <AppText variant="label" color={colors.lime} style={styles.section}>
-        {`Movimento: ${guide.title}`}
+      <AppText variant="h3" style={{ fontSize: 17 }}>
+        {exercise.name}
+      </AppText>
+      <AppText variant="label" color={colors.lime} style={{ marginTop: 12, fontSize: 10 }}>
+        {guide.title.toUpperCase()}
       </AppText>
       <View style={styles.steps}>
         {guide.steps.map((step, index) => (
@@ -60,7 +34,7 @@ export function HowToSheet({ visible, exercise, onClose }: HowToSheetProps) {
                 {index + 1}
               </AppText>
             </View>
-            <AppText variant="body" color={colors.textSecondary} style={{ flex: 1, fontSize: 13.5, lineHeight: 19 }}>
+            <AppText variant="body" color={colors.textSecondary} style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>
               {step}
             </AppText>
           </View>
@@ -68,47 +42,33 @@ export function HowToSheet({ visible, exercise, onClose }: HowToSheetProps) {
       </View>
 
       <View style={styles.breathing}>
-        <AppText variant="captionMedium" color={colors.lime} style={{ fontSize: 12 }}>
+        <AppText variant="captionMedium" color={colors.lime} style={{ fontSize: 12.5 }}>
           {guide.breathing}
         </AppText>
       </View>
-      <AppText variant="caption" color={colors.textMuted} style={{ marginTop: 10, fontSize: 11, lineHeight: 16 }}>
-        Animação anatômica do padrão de movimento. Execute no seu ritmo e, se sentir dor, interrompa e revise a
-        postura ou reduza a carga.
+
+      <AppText variant="caption" color={colors.textMuted} style={{ marginTop: 14, fontSize: 11.5, lineHeight: 17 }}>
+        Execute no seu ritmo e com carga controlada. Se sentir dor, interrompa e revise a postura ou reduza o peso.
       </AppText>
+      <AppButton title="Entendi" fullWidth onPress={onClose} style={{ marginTop: 16 }} testID="howto-close" />
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  stage: {
-    backgroundColor: '#0D1410',
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingVertical: 8,
-    alignItems: 'center',
-  },
-  captionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 14,
-  },
-  section: { marginTop: 16, fontSize: 10 },
-  steps: { marginTop: 10, gap: 10 },
-  stepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  steps: { marginTop: 12, gap: 13 },
+  stepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 11 },
   stepNumber: {
-    width: 22,
-    height: 22,
+    width: 24,
+    height: 24,
     borderRadius: 999,
     backgroundColor: colors.lime,
     alignItems: 'center',
     justifyContent: 'center',
   },
   breathing: {
-    marginTop: 16,
-    padding: 12,
+    marginTop: 18,
+    padding: 13,
     borderRadius: 14,
     backgroundColor: colors.limeSoft,
     borderWidth: 1,

@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { GroupIconBadge } from '@/components/Badges';
 import { Screen, useTabBarSpace } from '@/components/Screen';
 import { HowToSheet } from '@/components/sheets/HowToSheet';
-import { AppButton, IconButton } from '@/components/ui/AppButton';
+import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { Chip } from '@/components/ui/Chip';
 import { Mci } from '@/components/ui/Icon';
@@ -100,7 +100,7 @@ export default function PlanScreen() {
           Meu plano.
         </AppText>
         <AppText variant="body" color={colors.textSecondary} style={{ marginTop: 5, fontSize: 13.5 }}>
-          Defina o que treina em cada dia da semana e veja a animação de cada exercício.
+          Defina o que treina em cada dia da semana e consulte o passo a passo de cada exercício.
         </AppText>
 
         <View style={styles.todayCard} testID="plan-today">
@@ -263,12 +263,11 @@ export default function PlanScreen() {
                                   {group?.name ?? 'Sem grupo'} · {exercise.equipment}
                                 </AppText>
                               </Pressable>
-                              <IconButton
-                                icon="play-circle-outline"
-                                variant="lime"
-                                size={34}
-                                iconSize={17}
-                                accessibilityLabel={`Ver animação de ${exercise.name}`}
+                              <AppButton
+                                title="Como fazer"
+                                variant="secondary"
+                                size="sm"
+                                icon="text-long"
                                 onPress={() => setHowToExercise(exercise)}
                                 testID={`plan-howto-${exercise.id}`}
                               />
@@ -285,8 +284,8 @@ export default function PlanScreen() {
         </View>
 
         <AppText variant="caption" color={colors.textMuted} style={{ marginTop: 10, fontSize: 11.5, lineHeight: 17 }}>
-          O plano é sincronizado com sua conta. Toque no ícone de play ao lado de um exercício para ver a animação do
-          movimento.
+          O plano é sincronizado com sua conta. Toque em “Como fazer” ao lado de um exercício para ver o passo a
+          passo e a respiração correta.
         </AppText>
       </ScrollView>
 

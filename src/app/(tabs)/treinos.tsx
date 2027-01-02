@@ -114,7 +114,7 @@ export default function TreinosScreen() {
           <View style={{ flex: 1, minWidth: 0 }}>
             <AppText variant="bodySemibold">Meu plano semanal</AppText>
             <AppText variant="caption" color={colors.textMuted} numberOfLines={1} style={{ fontSize: 11.5 }}>
-              {`Monte sua divisão por dia e veja a animação de cada exercício`}
+              {`Monte sua divisão por dia e consulte o passo a passo de cada exercício`}
             </AppText>
           </View>
           <Mci name="chevron-right" size={20} color={colors.textMuted} />

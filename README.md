@@ -35,7 +35,7 @@ Tudo é salvo **localmente no dispositivo** (sem cadastro obrigatório, conta ou
 
 ### Plano semanal e animações
 - **Meu plano** (acessível em **Treinos → Meu plano semanal**): monte sua divisão por dia da semana (segunda a domingo) escolhendo grupos musculares e/ou exercícios específicos; vem com uma divisão sugerida editável, card “Treinar” para o dia de hoje e sincronização com sua conta.
-- **Como fazer:** cada exercício do plano e da tela do exercício tem um botão de play que abre **animação anatômica articulada específica para aquele exercício** (35 cenas próprias em `src/domain/exerciseScenes.ts`, com postura, banco/polia/barra/halter e trajetória individual) + passo a passo e respiração específicos (`src/domain/exerciseGuides.ts`), com pausar/reproduzir. A animação é renderizada por quadros em JS (compatível com Android/iOS/Web) e funciona 100% offline.
+- **Como fazer:** cada exercício do plano e da tela do exercício tem um botão **“Como fazer”** que abre o **passo a passo textual específico** daquele exercício (35 guias em `src/domain/exerciseGuides.ts`: 3 etapas + dica de respiração). Sem animações ou vídeos.
 
 ### Rank e sequência
 - **Foguinho (streak)**: dias consecutivos com musculação ou cardio, no estilo Duolingo — continua vivo se você treinar hoje ou até o fim do dia seguinte após o último treino; mostra também a melhor sequência e um lembrete para treinar hoje.
@@ -349,7 +349,7 @@ Em **Configurações → Dados e histórico**:
 
 ```bash
 npm run typecheck   # TypeScript estrito
-npm test            # 82 testes de domínio/dados (node:test + tsx)
+npm test            # 81 testes de domínio/dados (node:test + tsx)
 ```
 
 Os testes cobrem manipulação de datas locais e rótulos relativos ("Hoje", "Ontem", "Amanhã"), formatação/parsing pt-BR, cálculos de volume, 1RM, recordes, séries semanais, comparação de períodos, resumo de histórico, geração do seed e normalização dos dados persistidos.

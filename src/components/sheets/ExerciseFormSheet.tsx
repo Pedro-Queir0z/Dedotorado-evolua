@@ -9,7 +9,6 @@ import { Sheet } from '@/components/ui/Sheet';
 import { TextField } from '@/components/ui/TextField';
 import { useToast } from '@/components/ui/Toast';
 import { EQUIPMENT_SUGGESTIONS } from '@/data/catalog';
-import { ANIMATION_GUIDES, type AnimationKind } from '@/domain/exerciseAnimation';
 import type { Exercise } from '@/domain/types';
 import { useGym } from '@/store/GymProvider';
 import { colors, radius } from '@/theme';
@@ -41,7 +40,6 @@ export function ExerciseFormSheet({
   const [name, setName] = useState('');
   const [groupId, setGroupId] = useState(groups[0]?.id ?? 'peito');
   const [equipment, setEquipment] = useState('');
-  const [animationKind, setAnimationKind] = useState<AnimationKind | undefined>();
   const [error, setError] = useState<string | null>(null);
 
   const exerciseId = exercise?.id;
@@ -53,12 +51,10 @@ export function ExerciseFormSheet({
       setName(exercise.name);
       setGroupId(exercise.groupId);
       setEquipment(exercise.equipment === 'Livre' ? '' : exercise.equipment);
-      setAnimationKind(exercise.animationKind as AnimationKind | undefined);
     } else {
       setName('');
       setGroupId(initialGroupId ?? groups[0]?.id ?? 'peito');
       setEquipment('');
-      setAnimationKind(undefined);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, mode, exerciseId, initialGroupId]);
@@ -75,7 +71,7 @@ export function ExerciseFormSheet({
       setError('Escolha um grupo muscular.');
       return;
     }
-    const input = { name: trimmedName, groupId, equipment: equipment.trim(), animationKind };
+    const input = { name: trimmedName, groupId, equipment: equipment.trim() };
     hapticSuccess();
     if (isEditing && exercise) {
       updateExercise(exercise.id, input);
@@ -180,26 +176,6 @@ export function ExerciseFormSheet({
         />
       </View>
 
-      <View style={{ gap: 8 }}>
-        <AppText variant="label" style={{ fontSize: 10.5 }}>
-          Animação do movimento (opcional)
-        </AppText>
-        <View style={styles.chipsWrap}>
-          {(Object.keys(ANIMATION_GUIDES) as AnimationKind[]).map((kind) => (
-            <Chip
-              key={kind}
-              label={ANIMATION_GUIDES[kind].title}
-              selected={animationKind === kind}
-              compact
-              onPress={() => setAnimationKind(animationKind === kind ? undefined : kind)}
-              testID={`animation-option-${kind}`}
-            />
-          ))}
-        </View>
-        <AppText variant="caption" color={colors.textMuted} style={{ fontSize: 11 }}>
-          Se não escolher, inferimos automaticamente pelo nome do exercício.
-        </AppText>
-      </View>
     </Sheet>
   );
 }

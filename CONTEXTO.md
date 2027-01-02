@@ -3,7 +3,7 @@
 Este arquivo serve para retomar o desenvolvimento em outro computador / nova conversa.
 Leia este arquivo primeiro e depois `README.md` na raiz do projeto.
 
-**Data do último resumo:** 01/01/2027 · **Versão atual:** `1.0.8` (app.json)
+**Data do último resumo:** 02/01/2027 · **Versão atual:** `1.0.9` (app.json)
 
 ---
 
@@ -20,7 +20,7 @@ Tudo funciona **offline-first**: salva local no AsyncStorage e sincroniza com o 
 - **Musculação:** 8 grupos, 35 exercícios padrão, busca, exercícios personalizados (CRUD), registro de séries com pré-preenchimento, volume, 1RM (Epley), gráficos, histórico editável, recordes.
 - **Cardio:** 4 modalidades, duração/distância/calorias, gráfico de minutos, histórico, recordes e evolução.
 - **Evolução:** visão musculação × cardio, gráficos semanais, PRs e progresso.
-- **Plano semanal e animações:** `src/app/plano.tsx` (divisão Seg–Dom por grupos + exercícios avulsos, sugestão editável, "Treinar hoje"), `src/domain/plan.ts`, `src/domain/exerciseAnimation.ts`, `src/components/ExerciseAnimation.tsx` (SVG animado com 8 arquétipos, offline), `src/components/sheets/HowToSheet.tsx`; `AppData.weeklyPlan`, `Exercise.animationKind`, tabela `evolua_weekly_plans` (migração 003). Sync tolera migração 003 pendente (ignora PGRST205/PGRST204).
+- **Plano semanal e passo a passo:** `src/app/plano.tsx` (divisão Seg–Dom por grupos + exercícios avulsos, sugestão editável, "Treinar hoje"), `src/domain/plan.ts`, `src/domain/exerciseGuides.ts` (35 guias individuais: 3 passos + respiração), `src/components/sheets/HowToSheet.tsx` (apenas texto, sem animações/SVG). `AppData.weeklyPlan`, tabela `evolua_weekly_plans` (migração 003). **Animações vetoriais foram removidas** a pedido — causavam fechamento do app no Android.
 - **Rank (5ª aba):** **foguinho** de dias consecutivos (Duolingo), pontos por **dia / semana / mês / ano** (`dias ativos × 20 + volume ÷ 100 + minutos de cardio`), `@usuario` único, busca por `@usuario`, seguir/deixar de seguir, filtro **Todos / Seguidos** e comparação lado a lado. Só `@usuario`, pontos agregados e sequência são públicos — séries/treinos permanecem privados via RLS.
 - **Conta e sincronização:** login/cadastro por e-mail e senha (Neon Auth), migração do histórico local ao criar conta, status, "Sincronizar agora", "Exportar backup JSON", "Sair da conta", editar `@usuario`.
 - **Atualizador:** consulta `GitHub Releases` do repo do APK; mostra aviso na Início e em Configurações; baixa APK e abre **diretamente o instalador do Android** via `expo-intent-launcher` + `getContentUriAsync`/FileProvider (`ACTION_VIEW` com `com.android.packageinstaller` → `ACTION_VIEW` com MIME → `ACTION_INSTALL_PACKAGE` → configurações de "instalar apps desconhecidos"). **Nunca** usar `expo-sharing` para atualizar (abria WhatsApp/Gmail).
@@ -78,7 +78,7 @@ npm install                # reinstalar dependências (não copiar node_modules)
 npm start                  # Expo dev (QR Code / Expo Go)
 npm run web                # web local
 npm run typecheck          # tsc --noEmit
-npm test                   # 82 testes (node:test + tsx)
+npm test                   # 81 testes (node:test + tsx)
 npm run export:web         # expo export --platform web + patch PWA em dist/index.html + sw.js
 npm run desktop            # abrir Electron usando dist/
 npm run desktop:package    # exporta web + gera release/Evolua-win32-x64/Evolua.exe

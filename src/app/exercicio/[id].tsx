@@ -4,8 +4,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AnimationBoundary } from '@/components/AnimationBoundary';
-import { ExerciseAnimation } from '@/components/ExerciseAnimation';
 import { GroupIconBadge } from '@/components/Badges';
 import { LineChart } from '@/components/charts/LineChart';
 import { DetailHeader, Screen, SectionHeader } from '@/components/Screen';
@@ -273,20 +271,20 @@ export default function ExerciseScreen() {
                 <AppText variant="h3" style={{ fontSize: 16, marginTop: 3 }}>
                   {guide.title}
                 </AppText>
+                <AppText variant="caption" color={colors.textSecondary} numberOfLines={2} style={{ marginTop: 5, fontSize: 12, lineHeight: 17 }}>
+                  {guide.steps[0]}
+                </AppText>
               </View>
               <AppButton
-                title="Ver passo a passo"
+                title="Passo a passo"
                 variant="secondary"
                 size="sm"
-                icon="play"
+                icon="text-long"
                 onPress={() => setHowToOpen(true)}
                 testID="open-howto"
               />
             </View>
-            <AnimationBoundary>
-              <ExerciseAnimation exerciseId={exercise.id} kind={guide.kind} playing size={260} />
-            </AnimationBoundary>
-            <AppText variant="caption" color={colors.textMuted} style={{ fontSize: 11, textAlign: 'center' }}>
+            <AppText variant="captionMedium" color={colors.lime} style={{ fontSize: 11.5 }}>
               {guide.breathing}
             </AppText>
           </View>
